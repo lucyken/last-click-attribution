@@ -2,16 +2,91 @@ version: 2
 
 models:
   - name: fct_user_sessions
-    description: "Fact table summarising user session behaviour including utm data and conversion events"
+    description: "Fact table summarising user session behaviour including utm data. One row per session."
     columns:
       - name: session_id
+        description: "Primary key: user_id and session_number combined"
         tests:
           - unique
           - not_null
+      - name: user_id
+        description: "Anonymous id of the user"
+        tests:
+          - not_null
+      - name: session_number
+        description: "Position of the session in the user's history, starting at 1"
+      - name: session_start
+        description: "Timestamp of the first pageview in the session"
+      - name: session_end
+        description: "Timestamp of the last pageview in the session"
+      - name: total_user_sessions
+        description: "Total number of sessions the user has had"
+      - name: utm_source
+        description: "First non null utm_source seen in the session"
+      - name: utm_medium
+        description: "First non null utm_medium seen in the session"
+      - name: channel
+        description: "Marketing channel derived from utm_source and utm_medium (see the get_channel macro)"
+        tests:
+          - not_null
+          - accepted_values:
+              values: ["direct", "email", "paid_social", "paid_video", "paid_search", "referral", "other"]
+      - name: pageviews
+        description: "Number of pageviews in the session"
+      - name: pages_visited
+        description: "Number of distinct urls viewed in the session"
+
   - name: fct_user_attribution
-    description: "Joining sessions with conversion events and marketing spend"
+    description: "Sessions with the conversion credit each one earns under last touch, first touch and linear attribution. One row per session."
     columns:
       - name: session_id
+        description: "Primary key, matches fct_user_sessions"
         tests:
           - unique
           - not_null
+          - relationships:
+              to: ref('fct_user_sessions')
+              field: session_id
+      - name: conversion_events
+        description: "Number of conversions this session was a touchpoint for, under any model"
+      - name: last_touch_attributed_conversion
+        description: "Conversions credited to this session when all credit goes to the last session before the conversion"
+      - name: first_touch_attributed_conversion
+        description: "Conversions credited to this session when all credit goes to the first session in the lookback window"
+      - name: linear_attributed_conversion
+        description: "Conversions credited to this session when credit is split equally across every session in the lookback window"
+      - name: last_touch_attributed_revenue
+        description: "Revenue credited to this session under last touch attribution"
+      - name: first_touch_attributed_revenue
+        description: "Revenue credited to this session under first touch attribution"
+      - name: linear_attributed_revenue
+        description: "Revenue credited to this session under linear attribution"
+
+  - name: fct_channel_performance
+    description: "Daily spend, sessions, attributed conversions and revenue by utm source and medium. One row per date, source, medium and channel."
+    columns:
+      - name: channel_performance_id
+        description: "Primary key: hash of activity_date, utm_source, utm_medium and channel"
+        tests:
+          - unique
+          - not_null
+      - name: activity_date
+        description: "Date of the spend, or of the session that earned the conversion credit"
+        tests:
+          - not_null
+      - name: channel
+        description: "Marketing channel. 'unattributed' holds conversions that had no session in the lookback window."
+        tests:
+          - not_null
+      - name: total_spend
+        description: "Marketing spend for the source and medium on this date"
+      - name: sessions
+        description: "Number of sessions that started on this date"
+      - name: last_touch_conversions
+        description: "Conversions credited under last touch (last click) attribution"
+      - name: last_touch_revenue
+        description: "Revenue credited under last touch (last click) attribution"
+      - name: last_touch_cac
+        description: "Spend divided by last touch conversions. Null when there are no conversions."
+      - name: last_touch_roas
+        description: "Last touch revenue divided by spend. Null when there is no spend."

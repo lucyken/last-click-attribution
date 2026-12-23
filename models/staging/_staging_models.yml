@@ -2,10 +2,76 @@ version: 2
 
 models:
   - name: stg_checkouts
-    description: "Staging table for checkouts including non successful orders"
-    #TODO add testing for revenue value as only handle for "Unknown" likely to cause issues. 
-  - name: stg_marketing_data
-    description: "Staging table for marketing spend data by utm parameters"
-  - name: stg_pageviews
-    description: "Staging table for pageviews extracting utm parameters"
+    description: "Staging table for checkouts including non successful orders. One row per checkout event."
+    columns:
+      - name: checkout_id
+        description: "Primary key of the checkout event"
+        tests:
+          - unique
+          - not_null
+      - name: event_timestamp
+        description: "When the checkout happened"
+        tests:
+          - not_null
+      - name: user_id
+        description: "Anonymous id of the user, used to join to pageviews. Can be null, in which case the checkout cannot be attributed."
+      - name: product
+        description: "Product purchased"
+      - name: revenue
+        description: "Order revenue. Null when the raw value is missing or not numeric."
+      - name: currency_code
+        description: "Currency of the revenue value"
+        tests:
+          - accepted_values:
+              values: ["GBP"]
+      - name: is_successful_order
+        description: "True when the checkout has a numeric revenue value. Only successful orders count as conversions."
+        tests:
+          - not_null
 
+  - name: stg_marketing_data
+    description: "Staging table for marketing spend data by utm parameters. One row per campaign per day."
+    columns:
+      - name: campaign_id
+        description: "Primary key of the daily campaign row"
+        tests:
+          - unique
+          - not_null
+      - name: campaign_date
+        description: "Date the spend occurred"
+        tests:
+          - not_null
+      - name: spend
+        description: "Amount spent on the campaign on this date"
+      - name: utm_source
+        description: "utm source used in the campaign's links"
+        tests:
+          - not_null
+      - name: utm_medium
+        description: "utm medium used in the campaign's links"
+        tests:
+          - not_null
+
+  - name: stg_pageviews
+    description: "Staging table for pageviews extracting utm parameters. One row per pageview."
+    columns:
+      - name: pageview_id
+        description: "Primary key of the pageview"
+        tests:
+          - unique
+          - not_null
+      - name: event_timestamp
+        description: "When the page was viewed"
+      - name: user_id
+        description: "Anonymous id of the user"
+      - name: raw_url
+        description: "Full url of the page viewed, including query parameters"
+      - name: device_type
+        description: "Device used (desktop, mobile or tablet)"
+        tests:
+          - accepted_values:
+              values: ["desktop", "mobile", "tablet"]
+      - name: utm_source
+        description: "utm_source parameter from the url. Null when missing or blank."
+      - name: utm_medium
+        description: "utm_medium parameter from the url. Null when missing or blank."

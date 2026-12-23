@@ -1,0 +1,14 @@
+# dbt
+target/
+logs/
+dbt_packages/
+.user.yml
+
+# python
+.venv/
+venv/
+__pycache__/
+
+# duckdb
+*.wal
+*.tmp
