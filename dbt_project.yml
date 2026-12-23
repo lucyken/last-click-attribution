@@ -5,9 +5,17 @@ config-version: 2
 profile: "attribution_example"
 
 model-paths: ["models"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
 clean-targets: # directories to be removed by `dbt clean`
   - "target"
   - "dbt_packages"
+
+vars:
+  # a gap of this many seconds between two pageviews starts a new session
+  session_timeout_seconds: 1800
+  # a session can only receive credit for a conversion that happens within this many days of the session starting
+  attribution_lookback_days: 30
 
 models:
   attribution_example:

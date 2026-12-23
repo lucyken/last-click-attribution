@@ -12,7 +12,7 @@ sources:
               - not_null
               - unique
       - name: marketing_data
-        description: "Markeing spend and performance data"
+        description: "Marketing spend and performance data"
         columns:
           - name: id
             tests:
@@ -28,3 +28,9 @@ sources:
             tests:
               - not_null
               - unique
+          - name: anonymous_id
+            tests:
+              - not_null
+          - name: timestamp
+            tests:
+              - not_null
