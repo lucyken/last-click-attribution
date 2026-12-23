@@ -1,0 +1,8 @@
+attribution_example:
+  target: prod
+  outputs:
+    prod:
+      type: duckdb
+      path: "./data/attribution_db.db"
+      threads: 1
+      

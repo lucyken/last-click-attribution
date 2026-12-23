@@ -1,0 +1,11 @@
+version: 2
+
+models:
+  - name: stg_checkouts
+    description: "Staging table for checkouts including non successful orders"
+    #TODO add testing for revenue value as only handle for "Unknown" likely to cause issues. 
+  - name: stg_marketing_data
+    description: "Staging table for marketing spend data by utm parameters"
+  - name: stg_pageviews
+    description: "Staging table for pageviews extracting utm parameters"
+

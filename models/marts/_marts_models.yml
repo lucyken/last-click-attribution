@@ -1,0 +1,17 @@
+version: 2
+
+models:
+  - name: fct_user_sessions
+    description: "Fact table summarising user session behaviour including utm data and conversion events"
+    columns:
+      - name: session_id
+        tests:
+          - unique
+          - not_null
+  - name: fct_user_attribution
+    description: "Joining sessions with conversion events and marketing spend"
+    columns:
+      - name: session_id
+        tests:
+          - unique
+          - not_null

@@ -1,0 +1,30 @@
+version: 2
+
+sources:
+  - name: main
+    database: attribution_db
+    tables:
+      - name: checkouts
+        description: "Event data for checkouts"
+        columns:
+          - name: id
+            tests:
+              - not_null
+              - unique
+      - name: marketing_data
+        description: "Markeing spend and performance data"
+        columns:
+          - name: id
+            tests:
+              - not_null
+              - unique
+          - name: spend
+            tests:
+              - not_null
+      - name: pageviews
+        description: "Raw pageview data"
+        columns:
+          - name: id
+            tests:
+              - not_null
+              - unique

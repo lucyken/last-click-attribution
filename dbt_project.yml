@@ -1,0 +1,17 @@
+name: "attribution_example"
+version: "1.0.0"
+config-version: 2
+
+profile: "attribution_example"
+
+model-paths: ["models"]
+clean-targets: # directories to be removed by `dbt clean`
+  - "target"
+  - "dbt_packages"
+
+models:
+  attribution_example:
+    staging:
+      +materialized: table
+    marts:
+      +materialized: table
